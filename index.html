@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surya Prakash S — Technical Support Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #e8c547;
+    --accent2: #4fc3f7;
+    --accent3: #f06292;
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --card: #15151f;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(232,197,71,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500;
+    padding: 1.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.7);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .nav-logo span { color: var(--text); }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+    background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--text); transition: 0.3s; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(232,197,71,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,197,71,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPan 20s linear infinite;
+  }
+
+  @keyframes gridPan { to { background-position: 60px 60px; } }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,197,71,0.08) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(232,197,71,0.3);
+    padding: 0.4rem 0.9rem;
+    border-radius: 2rem;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero-tag::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.4s forwards;
+  }
+
+  .hero-name .highlight {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+  }
+
+  .hero-role {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    color: var(--accent2);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.6s forwards;
+  }
+
+  .hero-desc {
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.8s forwards;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.6s 1s forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent);
+    color: #0a0a0f;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(232,197,71,0.3); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    position: relative; z-index: 2;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0;
+    animation: fadeIn 1s 0.5s forwards;
+  }
+
+  .avatar-ring {
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    border: 1px solid rgba(232,197,71,0.2);
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+    animation: rotateSlow 20s linear infinite;
+  }
+
+  .avatar-ring::before {
+    content: '';
+    position: absolute; inset: 10px;
+    border-radius: 50%;
+    border: 1px dashed rgba(79,195,247,0.2);
+    animation: rotateSlow 10s linear infinite reverse;
+  }
+
+  @keyframes rotateSlow { to { transform: rotate(360deg); } }
+
+  .avatar-inner {
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--surface), var(--border));
+    border: 2px solid rgba(232,197,71,0.4);
+    display: flex; justify-content: center; align-items: center;
+    position: relative;
+    animation: rotateSlow 20s linear infinite reverse;
+    overflow: hidden;
+  }
+
+  .avatar-initials {
+    font-family: 'Syne', sans-serif;
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    animation: rotateSlow 20s linear infinite;
+  }
+
+  .orbit-dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    top: 50%; left: 0;
+    transform: translateY(-50%);
+    margin-left: -5px;
+  }
+
+  .orbit-dot-1 { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .orbit-dot-2 { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); top: 0; left: 50%; transform: translateX(-50%); margin-left: 0; margin-top: -5px; }
+
+  .floating-badge {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+  }
+
+  .badge-1 { top: 20px; right: -20px; color: var(--accent); animation: float 3s ease-in-out infinite; }
+  .badge-2 { bottom: 40px; left: -30px; color: var(--accent2); animation: float 3s ease-in-out infinite 1.5s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* SECTIONS */
+  section { padding: 5rem 3rem; }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 3rem;
+  }
+
+  /* STATS */
+  #stats {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .stat-item { padding: 1.5rem; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  /* ABOUT */
+  #about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .about-text {
+    font-size: 0.9rem;
+    line-height: 2;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .about-text strong { color: var(--text); }
+
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+  .skill-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.9rem;
+    border-radius: 2px;
+    color: var(--muted);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cert-list { list-style: none; margin-top: 1rem; }
+  .cert-list li {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .cert-list li::before {
+    content: '▸';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* EXPERIENCE */
+  #experience { background: var(--surface); }
+
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding: 0 0 3rem 2rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+  .timeline-dot {
+    position: absolute; left: -2rem;
+    width: 12px; height: 12px;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    top: 4px;
+    margin-left: -6px;
+  }
+
+  .timeline-meta {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .timeline-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .timeline-company {
+    font-size: 0.8rem;
+    color: var(--accent2);
+    margin-bottom: 0.75rem;
+  }
+  .timeline-desc {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  /* PUBLICATIONS / AWARDS */
+  #recognition {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  .award-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .award-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--accent3));
+  }
+  .award-card:hover { border-color: rgba(232,197,71,0.3); transform: translateX(4px); }
+
+  .award-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .award-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .award-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+
+  .pub-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: 4px;
+    transition: border-color 0.3s;
+  }
+  .pub-card:hover { border-color: rgba(79,195,247,0.4); }
+
+  .pub-tag {
+    display: inline-block;
+    background: rgba(79,195,247,0.1);
+    color: var(--accent2);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border-radius: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .pub-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  /* EDUCATION */
+  #education { background: var(--surface); }
+
+  .edu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+  .edu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .edu-card:hover { transform: translateY(-4px); border-color: rgba(232,197,71,0.3); }
+
+  .edu-year {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+  .edu-school { font-size: 0.75rem; color: var(--muted); }
+
+  /* CONTACT */
+  #contact {
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(232,197,71,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .contact-content { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
+  .contact-tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+  }
+  .contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem; margin-top: 2.5rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .contact-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; position: fixed; inset: 0; top: 0; background: var(--bg); flex-direction: column; justify-content: center; align-items: center; gap: 2rem; z-index: 400; }
+    .nav-links.open { display: flex; }
+    .nav-links a { font-size: 1rem; }
+    .hamburger { display: flex; z-index: 600; }
+
+    #hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; text-align: center; gap: 3rem; }
+    .hero-visual { order: -1; }
+    .avatar-ring { width: 220px; height: 220px; }
+    .avatar-inner { width: 160px; height: 160px; }
+    .avatar-initials { font-size: 3rem; }
+    .floating-badge { display: none; }
+    .hero-desc { margin: 0 auto 2rem; }
+    .hero-ctas { justify-content: center; }
+
+    #stats { padding: 2rem 1.5rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+
+    #about { grid-template-columns: 1fr; gap: 2rem; padding: 3rem 1.5rem; }
+    #recognition { grid-template-columns: 1fr; gap: 2rem; padding: 3rem 1.5rem; }
+    .edu-grid { grid-template-columns: 1fr; }
+
+    section { padding: 3rem 1.5rem; }
+    #experience { padding: 3rem 1.5rem; }
+    #education { padding: 3rem 1.5rem; }
+
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SP<span>.</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#recognition">Awards</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Available for opportunities</div>
+    <h1 class="hero-name">
+      Surya<br><span class="highlight">Prakash</span><br>S.
+    </h1>
+    <p class="hero-role">Technical Support Engineer II</p>
+    <p class="hero-desc">
+      5+ years at <strong>Blue Yonder</strong>, solving complex supply chain challenges with precision. Author. Award winner. SQL & Python enthusiast based in <strong>Bengaluru, India</strong>.
+    </p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn-primary">Get in Touch ↗</a>
+      <a href="#experience" class="btn-secondary">View Work</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div style="position:relative;">
+      <div class="avatar-ring">
+        <div class="avatar-inner">
+          <span class="avatar-initials">SP</span>
+        </div>
+        <div class="orbit-dot orbit-dot-1"></div>
+        <div class="orbit-dot orbit-dot-2"></div>
+      </div>
+      <div class="floating-badge badge-1">⚡ TSE2 @ Blue Yonder</div>
+      <div class="floating-badge badge-2">📘 Published Author</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <span class="stat-num" data-target="5">0</span>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="4">0</span>
+      <div class="stat-label">Roles at Blue Yonder</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="2">0</span>
+      <div class="stat-label">Excellence Awards</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="1">0</span>
+      <div class="stat-label">Published Book</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <div class="section-label">About</div>
+    <h2 class="section-title">Solving hard<br>problems, <em style="color:var(--accent);font-family:'Playfair Display',serif;font-style:italic;">elegantly.</em></h2>
+    <p class="about-text">
+      I'm a <strong>Technical Support Engineer</strong> with over 5 years of experience at Blue Yonder, specializing in supply chain solutions. I thrive on diagnosing complex system behaviors and turning technical ambiguity into clarity.
+    </p>
+    <p class="about-text">
+      Beyond my day-to-day work, I authored <strong>"Database Management Made Simple Through Python"</strong> — bridging the gap between theory and hands-on practice for developers worldwide.
+    </p>
+    <div class="section-label" style="margin-top:2rem;">Tech Stack</div>
+    <div class="skills-grid">
+      <span class="skill-tag">Oracle SQL</span>
+      <span class="skill-tag">Python</span>
+      <span class="skill-tag">MySQL</span>
+      <span class="skill-tag">Microservices</span>
+      <span class="skill-tag">Git</span>
+      <span class="skill-tag">Technical Support</span>
+      <span class="skill-tag">Supply Chain</span>
+      <span class="skill-tag">Agile</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Certifications</div>
+    <h3 style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:1rem;">Continuous<br>Learning</h3>
+    <ul class="cert-list">
+      <li>Software Architecture: Breaking a Monolith into Microservices</li>
+      <li>Git Intermediate Techniques</li>
+      <li>Microservices Foundations</li>
+      <li>Git: Branches, Merges, and Remotes</li>
+      <li>Having Difficult Conversations</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Experience</div>
+  <h2 class="section-title">Career<br><span style="color:var(--accent);">Journey</span></h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">July 2024 — Present · Bengaluru</div>
+      <div class="timeline-title">Technical Support Engineer 2</div>
+      <div class="timeline-company">Blue Yonder</div>
+      <p class="timeline-desc">Leading technical support for enterprise supply chain clients, handling escalated issues and driving resolution across complex distributed systems.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">March 2022 — July 2024 · Bengaluru</div>
+      <div class="timeline-title">Technical Support Engineer 1</div>
+      <div class="timeline-company">Blue Yonder</div>
+      <p class="timeline-desc">Provided expert-level support for supply chain software, developing deep expertise in Oracle SQL debugging, root cause analysis, and client communication.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">July 2021 — March 2022 · Bangalore</div>
+      <div class="timeline-title">Associate Support Engineer</div>
+      <div class="timeline-company">Blue Yonder</div>
+      <p class="timeline-desc">Onboarded and rapidly grew into technical support responsibilities, mastering internal tooling and customer-facing issue resolution workflows.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">January 2021 — June 2021 · Bangalore</div>
+      <div class="timeline-title">Intern</div>
+      <div class="timeline-company">Blue Yonder</div>
+      <p class="timeline-desc">Started the Blue Yonder journey as an intern, learning the foundations of enterprise support in a fast-paced supply chain tech environment.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">July 2019 — Aug 2019 · Mysuru</div>
+      <div class="timeline-title">Project Intern</div>
+      <div class="timeline-company">D R Technologies</div>
+      <p class="timeline-desc">Early hands-on experience working on real-world technology projects during undergraduate studies.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">Sept 2018 — Oct 2018 · Bangalore</div>
+      <div class="timeline-title">Intern</div>
+      <div class="timeline-company">Azure Skynet Solutions Pvt. Ltd</div>
+      <p class="timeline-desc">Gained exposure to professional tech environments and foundational software development practices.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RECOGNITION -->
+<section id="recognition">
+  <div>
+    <div class="section-label">Awards</div>
+    <h2 class="section-title">Recognition</h2>
+
+    <div class="award-card">
+      <div class="award-icon">🏆</div>
+      <div class="award-title">Pillar Individual Award</div>
+      <div class="award-desc">H1 India Excellence Awards 2023 at Blue Yonder — recognized as a foundational contributor to the team's success in the first half of 2023.</div>
+    </div>
+
+    <div class="award-card">
+      <div class="award-icon">💎</div>
+      <div class="award-title">GEM Award</div>
+      <div class="award-desc">Awarded for outstanding performance and going beyond expectations in technical support delivery and client satisfaction.</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Publications</div>
+    <h2 class="section-title">Written<br><span style="color:var(--accent2);">Work</span></h2>
+
+    <div class="pub-card">
+      <span class="pub-tag">Book · Python & Databases</span>
+      <div class="pub-title">Database Management Made Simple Through Python</div>
+      <p class="award-desc">A practical guide that demystifies database management using Python — written to help developers bridge the gap between SQL theory and real-world application. Available as a published work from Surya Prakash S.</p>
+      <div style="margin-top:1.5rem;">
+        <span style="font-size:0.65rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">Author</span>
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;margin-top:0.25rem;color:var(--accent2);">Surya Prakash S</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">Education</div>
+  <h2 class="section-title">Academic<br><span style="color:var(--accent);">Background</span></h2>
+
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div class="edu-year">June 2024 — Aug 2025</div>
+      <div class="edu-degree">Master of Business Administration</div>
+      <div class="edu-school" style="color:var(--accent2);margin-top:0.25rem;font-size:0.82rem;">Information Technology</div>
+      <div class="edu-school" style="margin-top:0.5rem;">Karnataka State Open University</div>
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-year">2017 — 2021</div>
+      <div class="edu-degree">Bachelor of Engineering</div>
+      <div class="edu-school" style="color:var(--accent2);margin-top:0.25rem;font-size:0.82rem;">Electrical, Electronics & Communications</div>
+      <div class="edu-school" style="margin-top:0.5rem;">The National Institute of Engineering, Mysore</div>
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-year">2016 — 2017</div>
+      <div class="edu-degree">Class II — PCMB</div>
+      <div class="edu-school" style="color:var(--accent2);margin-top:0.25rem;font-size:0.82rem;">Physics, Chemistry, Mathematics & Biology</div>
+      <div class="edu-school" style="margin-top:0.5rem;">Marimallappa P.U. College</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-glow"></div>
+  <div class="contact-content">
+    <div class="section-label" style="justify-content:center;">Contact</div>
+    <h2 class="section-title">Let's Connect</h2>
+    <p class="contact-tagline">"Great things are built through great collaboration."</p>
+    <a href="mailto:suryaprakash0831@gmail.com" class="btn-primary" style="display:inline-flex;">
+      suryaprakash0831@gmail.com ↗
+    </a>
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/suryaprakashs0831" target="_blank" class="contact-link">
+        <span>in</span> LinkedIn
+      </a>
+      <a href="https://twitter.com/spSuryaprakash8" target="_blank" class="contact-link">
+        <span>𝕏</span> Twitter
+      </a>
+      <a href="https://www.instagram.com/suryaprakash._.s/" target="_blank" class="contact-link">
+        <span>◎</span> Instagram
+      </a>
+      <a href="tel:9844463832" class="contact-link">
+        <span>☎</span> +91 98444 63832
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Surya Prakash S — Bengaluru, Karnataka</span>
+  <span style="color:var(--accent);">TSE2 · Blue Yonder</span>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; });
+  });
+
+  // HAMBURGER
+  const ham = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  ham.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+
+  // COUNTER ANIMATION
+  function animateCount(el, target, duration = 1500) {
+    let start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      el.textContent = Math.floor(p * target);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target + (target >= 5 ? '+' : '');
+    }
+    requestAnimationFrame(step);
+  }
+
+  // INTERSECTION OBSERVER
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const num = entry.target.querySelector('[data-target]');
+        if (num) {
+          animateCount(num, parseInt(num.dataset.target));
+          io.unobserve(entry.target);
+        }
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.timeline-item').forEach(el => io.observe(el));
+  document.getElementById('stats') && io.observe(document.getElementById('stats'));
+
+  // Stat numbers individually
+  const statObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('[data-target]').forEach(el => {
+          animateCount(el, parseInt(el.dataset.target));
+        });
+        statObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  const statsEl = document.getElementById('stats');
+  if (statsEl) statObs.observe(statsEl);
+</script>
+</body>
+</html>
